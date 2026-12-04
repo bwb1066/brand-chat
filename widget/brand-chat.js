@@ -1,14 +1,15 @@
 /**
- * Brand Concierge — Portable embeddable widget
+ * Brand Chat — Portable embeddable widget
+ * (formerly Brand Concierge; the old URL bwb1066.github.io/brand-concierge/widget/ is a stub that loads this file)
  *
  * Usage:
- *   import { init, open, hasConversation } from './brand-concierge.js';
+ *   import { init, open, hasConversation } from './brand-chat.js';
  *   init({ supabaseUrl: '...', anonKey: '...', siteKey: 'mybrand' });
  *   open();            // opens modal (empty or with prior conversation)
  *   open('question');  // opens modal and sends question immediately
  *
  * Or auto-init via script tag:
- *   <script type="module" src="brand-concierge.js"
+ *   <script type="module" src="brand-chat.js"
  *     data-supabase-url="https://xxx.supabase.co"
  *     data-supabase-anon-key="eyJ..."
  *     data-site-key="mybrand"></script>
@@ -23,7 +24,7 @@ let cfg = {
   siteKey: '',
   brandName: '',
   contactUrl: '',
-  title: 'Ask the Brand Concierge',
+  title: 'Chat with us',
   contactLabel: '',
   theme: {},
   disclaimer: 'AI responses may be inaccurate and any offers provided are non-binding.',
@@ -165,7 +166,7 @@ async function loadConfig() {
     cfg.contactUrl = c.contact_url || cfg.contactUrl;
     cfg.initialPrompt = c.initial_prompt || 'Ask me a question...';
     cfg.chatTitle = c.chat_title || '';
-    cfg.title = cfg.chatTitle || `Ask the ${cfg.brandName} Brand Concierge`;
+    cfg.title = cfg.chatTitle || `Ask ${cfg.brandName}`;
     cfg.contactLabel = c.contact_label || '';
     cfg.theme = c.theme && typeof c.theme === 'object' ? c.theme : {};
     cfg.voiceEnabled = c.voice_enabled === true;
@@ -268,7 +269,7 @@ async function speak(text, btn) {
     audio.addEventListener('error', cleanup);
     await audio.play().catch(() => {});
   } catch (err) {
-    console.error('[brand-concierge] speak error:', err);
+    console.error('[brand-chat] speak error:', err);
   }
 }
 
@@ -284,10 +285,10 @@ async function transcribe(blob) {
       body: fd,
     });
     const data = await resp.json().catch(() => ({}));
-    console.log('[brand-concierge] transcribe status', resp.status, data);
+    console.log('[brand-chat] transcribe status', resp.status, data);
     return (data.text || '').trim();
   } catch (err) {
-    console.error('[brand-concierge] transcribe error:', err);
+    console.error('[brand-chat] transcribe error:', err);
     return '';
   }
 }
@@ -354,7 +355,7 @@ async function startRecording(input, messages, micBtn) {
       micBtn.classList.remove('recording');
       micBtn.setAttribute('aria-label', 'Speak');
       const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
-      console.log('[brand-concierge] recording stopped:', blob.size, 'bytes', blob.type);
+      console.log('[brand-chat] recording stopped:', blob.size, 'bytes', blob.type);
       if (blob.size < 800) { // too short / no speech captured
         input.placeholder = "Didn't catch that — tap the mic and speak again";
         return;
@@ -371,7 +372,7 @@ async function startRecording(input, messages, micBtn) {
         input.dispatchEvent(new Event('input'));
       } else {
         input.placeholder = "Didn't catch that — tap the mic and speak again";
-        console.warn('[brand-concierge] transcription returned no text');
+        console.warn('[brand-chat] transcription returned no text');
       }
     });
     recorder.start(250); // flush chunks periodically so we never lose audio
@@ -379,7 +380,7 @@ async function startRecording(input, messages, micBtn) {
     micBtn.classList.add('recording');
     micBtn.setAttribute('aria-label', 'Stop recording');
   } catch (err) {
-    console.error('[brand-concierge] mic error:', err);
+    console.error('[brand-chat] mic error:', err);
     isRecording = false;
     micBtn.classList.remove('recording');
   }
@@ -587,6 +588,15 @@ function addMessage(container, text, role, citations, suggestions, recommendatio
   return msg;
 }
 
+/* ── host-page hook ──────────────────────────────────── */
+// Each chat turn is dispatched on document as 'brand-chat:message'. The legacy
+// 'brand-concierge:message' is sent too, for sites that haven't switched yet.
+function emitMessage(detail) {
+  ['brand-chat:message', 'brand-concierge:message'].forEach((type) => {
+    try { document.dispatchEvent(new CustomEvent(type, { detail })); } catch (e) { /* never break the chat */ }
+  });
+}
+
 /* ── send ─────────────────────────────────────────────── */
 async function sendMessage(messagesContainer, text) {
   questionCount += 1;
@@ -596,9 +606,7 @@ async function sendMessage(messagesContainer, text) {
   // Tenant-neutral host-page hook: let the embedding site observe each user
   // turn too, not just the assistant's reply (e.g. to track prompts typed).
   try {
-    document.dispatchEvent(new CustomEvent('brand-concierge:message', {
-      detail: { role: 'user', siteKey: cfg.siteKey, prompt: text },
-    }));
+    emitMessage({ role: 'user', siteKey: cfg.siteKey, prompt: text });
   } catch (e) { /* host page listener errors shouldn't break the widget */ }
 
   if (isEmail(text)) {
@@ -622,7 +630,7 @@ async function sendMessage(messagesContainer, text) {
       previous_response_id: lastResponseId || undefined,
       voice: voiceMode || undefined,
     };
-    console.log('[brand-concierge] POST', url, payload);
+    console.log('[brand-chat] POST', url, payload);
 
     const resp = await fetch(url, {
       method: 'POST',
@@ -630,16 +638,16 @@ async function sendMessage(messagesContainer, text) {
       body: JSON.stringify(payload),
     });
 
-    console.log('[brand-concierge] status:', resp.status);
+    console.log('[brand-chat] status:', resp.status);
     const data = await resp.json();
-    console.log('[brand-concierge] response:', data);
+    console.log('[brand-chat] response:', data);
     thinking.remove();
 
     if (data.error) {
-      console.error('[brand-concierge] API error:', data.error);
+      console.error('[brand-chat] API error:', data.error);
     }
     if (data.debug) {
-      console.warn('[brand-concierge] debug:', data.debug);
+      console.warn('[brand-chat] debug:', data.debug);
     }
 
     let reply = data.text || '';
@@ -663,19 +671,17 @@ async function sendMessage(messagesContainer, text) {
     if (shouldShowContact(text)) suggestions.push('__CONTACT__');
 
     // Tenant-neutral host-page hook: let the embedding site observe each
-    // assistant turn (e.g. to emit an Adobe Web SDK / analytics event). The
+    // assistant turn (e.g. to emit an analytics event). The
     // host does any vendor-specific mapping; the widget stays generic.
     try {
-      document.dispatchEvent(new CustomEvent('brand-concierge:message', {
-        detail: {
+      emitMessage({
           role: 'assistant',
           siteKey: cfg.siteKey,
           prompt: text,
           text: reply,
           recommendations,
           suggestions,
-        },
-      }));
+        });
     } catch (e) { /* a host hook must never break the chat */ }
 
     if (heygenEnabled && heygenRoom) {
@@ -688,7 +694,7 @@ async function sendMessage(messagesContainer, text) {
     }
     history.push({ role: 'assistant', content: reply, citations, suggestions, recommendations, bookingUrl, resources, spoken });
   } catch (err) {
-    console.error('[brand-concierge] fetch error:', err);
+    console.error('[brand-chat] fetch error:', err);
     thinking.remove();
     addMessage(messagesContainer, 'Something went wrong. Please try again.', 'assistant');
   }
@@ -781,7 +787,7 @@ async function startAvatar(videoEl, toggleBtn) {
     // yet the command is silently dropped. Rather than guess when/what the
     // agent is, we retry on a backoff and stop as soon as the avatar reports it
     // started speaking (agent-response channel).
-    const primeName = cfg.chatTitle || `${cfg.brandName ? cfg.brandName + ' ' : ''}Brand Concierge`;
+    const primeName = cfg.chatTitle || `the ${cfg.brandName ? cfg.brandName + ' ' : ''}assistant`;
     const primeText = `Hi! I'm ${primeName}. You can type a question below to get started.`;
     let primed = false;
     let videoLive = false;
@@ -1070,7 +1076,7 @@ async function autoSaveConfig() {
   if (!key) return;
   const changed = key !== cfg.siteKey;
   cfg.siteKey = key;
-  cfg.title = `Ask the ${cfg.brandName} Brand Concierge`;
+  cfg.title = `Ask ${cfg.brandName}`;
   if (changed) {
     history.length = 0;
     questionCount = 0;
@@ -1088,7 +1094,7 @@ async function autoSaveConfig() {
     open_search_context: cfg.openSearchContext || null,
   };
 
-  console.log('[brand-concierge] auto-saving config:', body);
+  console.log('[brand-chat] auto-saving config:', body);
   try {
     await fetch(`${cfg.supabaseUrl}/functions/v1/brand-config`, {
       method: 'POST',
@@ -1096,9 +1102,9 @@ async function autoSaveConfig() {
       body: JSON.stringify(body),
     });
     configLoaded = true;
-    console.log('[brand-concierge] config saved, site_key:', key);
+    console.log('[brand-chat] config saved, site_key:', key);
   } catch (err) {
-    console.error('[brand-concierge] config save failed:', err);
+    console.error('[brand-chat] config save failed:', err);
   }
 }
 
@@ -1189,7 +1195,7 @@ export function init(options) {
     cfg.siteKey = toSiteKey(cfg.brandName);
   }
   if (cfg.brandName) {
-    cfg.title = `Ask the ${cfg.brandName} Brand Concierge`;
+    cfg.title = `Ask ${cfg.brandName}`;
   }
 
   if (cfg.siteKey) loadResponseId();
@@ -1216,12 +1222,12 @@ export default async function open(query) {
   if (modal) return;
 
   // Auto-load CSS next to this script (skip if TM injected it already)
-  if (!cfg.noCssAutoLoad && !document.querySelector('link[href*="brand-concierge.css"]')) {
+  if (!cfg.noCssAutoLoad && !document.querySelector('link[href*="brand-chat.css"], link[href*="brand-concierge.css"]')) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    const s = document.querySelector('script[src*="brand-concierge"]');
+    const s = document.querySelector('script[src*="brand-chat"], script[src*="brand-concierge"]');
     const base = cfg.widgetBase || (s ? s.src.replace(/[^/]+$/, '') : '');
-    link.href = `${base}brand-concierge.css`;
+    link.href = `${base}brand-chat.css`;
     document.head.append(link);
   }
 

@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-// Text-to-speech for the brand concierge voice mode.
+// Text-to-speech for the Brand Chat voice mode.
 // Accepts { text, voice? } and streams back audio/mpeg.
 // Reuses the OpenAI key already configured for brand-chat.
 

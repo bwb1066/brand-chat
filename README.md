@@ -1,4 +1,10 @@
-# Brand Concierge
+# Brand Chat
+
+> Formerly **Brand Concierge** (repo `bwb1066/brand-concierge`). The widget now lives at
+> `https://bwb1066.github.io/brand-chat/widget/brand-chat.js`. The old URL
+> `https://bwb1066.github.io/brand-concierge/widget/brand-concierge.js` is a stub repo that
+> loads this widget, so existing sites and Tampermonkey scripts keep working.
+> Chat turns are dispatched as `brand-chat:message` (and, for old listeners, `brand-concierge:message`).
 
 AI-powered brand assistant that searches a configured domain and optional PDF vector store using the OpenAI Responses API. Deployable as a Supabase Edge Function with an embeddable frontend widget.
 
@@ -7,7 +13,7 @@ AI-powered brand assistant that searches a configured domain and optional PDF ve
 - **`supabase/functions/brand-chat`** — Main chat endpoint. Accepts `site_key` or inline config. Uses `web_search` (domain-restricted) and optionally `file_search` (vector store) tools.
 - **`supabase/functions/brand-config`** — CRUD API for managing brand configurations.
 - **`supabase/migrations`** — `brand_configs` table schema.
-- **`widget/`** — Embeddable JS/CSS concierge UI with settings panel.
+- **`widget/`** — Embeddable JS/CSS chat UI with settings panel (`brand-chat.js`, `brand-chat.css`).
 
 ## Setup
 
@@ -46,10 +52,10 @@ curl -X POST https://<ref>.supabase.co/functions/v1/brand-chat \
 ### Widget embed
 
 ```html
-<link rel="stylesheet" href="brand-concierge.css">
+<link rel="stylesheet" href="brand-chat.css">
 <script type="module">
-  import openConcierge from './brand-concierge.js';
-  document.querySelector('#chat-btn').addEventListener('click', () => openConcierge());
+  import openChat from './brand-chat.js';
+  document.querySelector('#chat-btn').addEventListener('click', () => openChat());
 </script>
 ```
 

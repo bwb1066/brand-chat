@@ -1103,7 +1103,8 @@ async function autoSaveConfig() {
 }
 
 /* ── floating trigger button ──────────────────────────── */
-const ADOBE_A = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="18" viewBox="0 0 24 22" fill="none"><path d="M14.2353 21.6209L12.4925 16.7699H8.11657L11.7945 7.51237L17.3741 21.6209H24L15.1548 0.379395H8.90929L0 21.6209H14.2353Z" fill="#EB1000"/></svg>';
+// Generic AI sparkle (a large and a small four-point star), vendor-neutral.
+const SPARKLE = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#111" d="M10 2Q11 10 18 12Q11 14 10 22Q9 14 2 12Q9 10 10 2ZM19 1Q19.5 4 22 4.5Q19.5 5 19 8Q18.5 5 16 4.5Q18.5 4 19 1Z"/></svg>';
 
 function buildTrigger() {
   if (document.getElementById('bc-trigger')) return;
@@ -1114,7 +1115,7 @@ function buildTrigger() {
   applyTheme(btn);
 
   if (cfg.triggerStyle === 'tab') {
-    btn.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${ADOBE_A}${cfg.triggerLabel ? `<span style="font-size:11px;font-weight:600;letter-spacing:0.03em;color:#111">${cfg.triggerLabel}</span>` : ''}</div>`;
+    btn.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${SPARKLE}${cfg.triggerLabel ? `<span style="font-size:11px;font-weight:600;letter-spacing:0.03em;color:#111">${cfg.triggerLabel}</span>` : ''}</div>`;
     Object.assign(btn.style, {
       position: 'fixed',
       top: '15%',

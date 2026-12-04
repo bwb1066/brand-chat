@@ -1,6 +1,5 @@
 # Brand Chat
 
-
 AI-powered brand assistant that searches a configured domain and optional PDF vector store using the OpenAI Responses API. Deployable as a Supabase Edge Function with an embeddable frontend widget.
 
 ## Architecture

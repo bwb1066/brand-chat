@@ -1,10 +1,5 @@
 # Brand Chat
 
-> Formerly **Brand Concierge** (repo `bwb1066/brand-concierge`). The widget now lives at
-> `https://bwb1066.github.io/brand-chat/widget/brand-chat.js`. The old URL
-> `https://bwb1066.github.io/brand-concierge/widget/brand-concierge.js` is a stub repo that
-> loads this widget, so existing sites and Tampermonkey scripts keep working.
-> Chat turns are dispatched as `brand-chat:message` (and, for old listeners, `brand-concierge:message`).
 
 AI-powered brand assistant that searches a configured domain and optional PDF vector store using the OpenAI Responses API. Deployable as a Supabase Edge Function with an embeddable frontend widget.
 

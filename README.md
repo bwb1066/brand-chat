@@ -107,3 +107,14 @@ Stored in the `brand_configs` table and edited in the config UI (https://bwb1066
 | `currency` | Catalog currency (e.g. USD) |
 | `facet_hints` | Product attributes to filter on (e.g. diameter, coating) |
 | `tool_desc` | Overrides the default MCP/agent tool description for the catalog |
+
+## Claude Code skill: `brand-chat-rename`
+
+`skills/brand-chat-rename/` patches repos for the Brand Concierge → Brand Chat rename (widget URL, event name, trigger file, Claude skills). To use it on another machine:
+
+```sh
+gh repo clone bwb1066/brand-chat ~/Documents/work/brand-chat
+ln -s ~/Documents/work/brand-chat/skills/brand-chat-rename ~/.claude/skills/brand-chat-rename
+```
+
+Then ask Claude to run the Brand Chat rename, or run `python3 ~/.claude/skills/brand-chat-rename/scripts/brand_chat_rename.py --help`.

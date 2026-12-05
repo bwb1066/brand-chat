@@ -55,11 +55,55 @@ curl -X POST https://<ref>.supabase.co/functions/v1/brand-chat \
 
 ## Config fields
 
+Stored in the `brand_configs` table and edited in the config UI (https://bwb1066.github.io/brand-chat-config-ui/).
+
+**Identity and search**
+
 | Field | Description |
 |-------|-------------|
-| `site_key` | Unique identifier for the brand |
-| `domains` | Array of domains to restrict web search |
+| `site_key` | Unique identifier for the brand (embeds pass it as `data-site-key`) |
 | `brand_name` | Brand display name |
-| `instructions` | Custom system prompt (optional, auto-generated if empty) |
+| `domains` | Domains the web search is restricted to |
+| `open_search_context` | Short phrase that grounds open web search (e.g. "renting a car from Avis") |
 | `vector_store_id` | OpenAI vector store ID for PDF search (optional) |
-| `contact_url` | URL for "have a rep reach out" CTA (optional) |
+| `disable_citations` | Hide source citation cards in replies |
+
+**Agent and prompt**
+
+| Field | Description |
+|-------|-------------|
+| `instructions` | System prompt (auto-generated if empty) |
+| `persona` | One-line persona (e.g. "friendly sales rep") |
+| `audience_type` | B2C / B2B audience setting |
+| `brand_expression` | Voice and tone sliders (formality, warmth, playfulness, energy, sophistication, boldness) |
+| `response_length` | Preferred reply length |
+| `product_advisory_context` | Product benefits, user needs and purchase drivers |
+| `product_advisory_rules` | Business rules (what to prioritize or avoid) |
+| `product_advisory_keywords` | Keywords to lean into, avoid or redirect |
+
+**Chat UI**
+
+| Field | Description |
+|-------|-------------|
+| `chat_title` | Chat window title (e.g. "Ask Lowell") |
+| `initial_prompt` | Input placeholder / opening question |
+| `contact_url` | URL for the "have a rep reach out" CTA |
+| `contact_label` | Text for that CTA |
+| `theme` | Fonts, colors and radius for the widget |
+
+**Voice and avatar**
+
+| Field | Description |
+|-------|-------------|
+| `voice_enabled` | Let users talk to the chat and hear spoken replies |
+| `voice` | Text-to-speech voice |
+| `heygen_avatar_id` | HeyGen avatar ID for the video avatar (optional) |
+
+**Commerce**
+
+| Field | Description |
+|-------|-------------|
+| `commerce_enabled` | Let the chat add catalog products to a shared quote/cart |
+| `currency` | Catalog currency (e.g. USD) |
+| `facet_hints` | Product attributes to filter on (e.g. diameter, coating) |
+| `tool_desc` | Overrides the default MCP/agent tool description for the catalog |
